@@ -3,18 +3,14 @@
 	import { base } from '$app/paths';
 	import Hero from '$lib/components/Hero.svelte';
 	import defaultEvents from '$lib/data/events.js';
-	import { fetchLiveEvents, type ClubEvent } from '$lib/utils/googleSheets';
+	import {
+		fetchLiveEvents,
+		sortEventsByRecency,
+		type ClubEvent
+	} from '$lib/utils/googleSheets';
 
-	let allEvents = $state<ClubEvent[]>(defaultEvents as ClubEvent[]);
-
-	const sortedEvents = $derived(
-		[...allEvents].sort((a, b) => {
-			const timeA = new Date(a.date).getTime();
-			const timeB = new Date(b.date).getTime();
-			if (Number.isNaN(timeA) || Number.isNaN(timeB)) return 0;
-			return timeB - timeA;
-		})
-	);
+	let allEvents = $state<ClubEvent[]>(sortEventsByRecency(defaultEvents as ClubEvent[]));
+	const sortedEvents = $derived(sortEventsByRecency(allEvents));
 
 	onMount(async () => {
 		allEvents = await fetchLiveEvents();

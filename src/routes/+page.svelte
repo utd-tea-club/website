@@ -4,9 +4,13 @@
 	import EventCard from '$lib/components/EventCard.svelte';
 	import defaultEvents from '$lib/data/events.js';
 	import { clubInfo } from '$lib/data/clubInfo';
-	import { fetchLiveEvents, type ClubEvent } from '$lib/utils/googleSheets';
+	import {
+		fetchLiveEvents,
+		sortEventsByRecency,
+		type ClubEvent
+	} from '$lib/utils/googleSheets';
 
-	let allEvents = $state<ClubEvent[]>(defaultEvents as ClubEvent[]);
+	let allEvents = $state<ClubEvent[]>(sortEventsByRecency(defaultEvents as ClubEvent[]));
 	const featuredEvents = $derived(allEvents.slice(0, 3));
 
 	onMount(async () => {

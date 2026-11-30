@@ -7,9 +7,14 @@
 	import EventCard from '$lib/components/EventCard.svelte';
 	import defaultEvents from '$lib/data/events.js';
 	import { clubInfo } from '$lib/data/clubInfo';
-	import { fetchLiveEvents, resolveEventImage, type ClubEvent } from '$lib/utils/googleSheets';
+	import {
+		fetchLiveEvents,
+		resolveEventImage,
+		sortEventsByRecency,
+		type ClubEvent
+	} from '$lib/utils/googleSheets';
 
-	let allEvents = $state<ClubEvent[]>(defaultEvents as ClubEvent[]);
+	let allEvents = $state<ClubEvent[]>(sortEventsByRecency(defaultEvents as ClubEvent[]));
 
 	const selectedId = $derived(browser ? $page.url.searchParams.get('id') : null);
 	const selectedEvent = $derived(

@@ -190,6 +190,17 @@ export function resolveEventImage(image: string | null | undefined, basePath: st
 	return `${basePath}${image.startsWith('/') ? image : `/${image}`}`;
 }
 
+export function sortEventsByRecency(eventsList: ClubEvent[]): ClubEvent[] {
+	return [...eventsList].sort((a, b) => {
+		const timeA = new Date(a.date).getTime();
+		const timeB = new Date(b.date).getTime();
+		if (Number.isNaN(timeA) && Number.isNaN(timeB)) return 0;
+		if (Number.isNaN(timeA)) return 1;
+		if (Number.isNaN(timeB)) return -1;
+		return timeB - timeA;
+	});
+}
+
 /**
  * Fetches live events from the configured Google Sheet CSV URL, falling back to defaultEvents.
  */
@@ -198,18 +209,20 @@ export async function fetchLiveEvents(overrideUrl?: string): Promise<ClubEvent[]
 	const csvUrl = normalizeSheetCsvUrl(rawUrl);
 
 	if (!csvUrl) {
-		return defaultEvents as ClubEvent[];
+		return sortEventsByRecency(defaultEvents as ClubEvent[]);
 	}
 
 	try {
 		const response = await fetch(csvUrl, { cache: 'no-store' });
 		if (!response.ok) {
-			return defaultEvents as ClubEvent[];
+			return sortEventsByRecency(defaultEvents as ClubEvent[]);
 		}
 		const csvText = await response.text();
 		const sheetEvents = parseEventsFromCsv(csvText);
-		return sheetEvents.length > 0 ? sheetEvents : (defaultEvents as ClubEvent[]);
+		return sortEventsByRecency(
+			sheetEvents.length > 0 ? sheetEvents : (defaultEvents as ClubEvent[])
+		);
 	} catch {
-		return defaultEvents as ClubEvent[];
+		return sortEventsByRecency(defaultEvents as ClubEvent[]);
 	}
 }
