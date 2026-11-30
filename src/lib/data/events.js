@@ -20,7 +20,7 @@ export default [
 	{
 		id: 'gongfu-tea-session',
 		title: 'Gongfu (功夫) Tea Ceremony & Social Hour',
-		category: 'Ceremony',
+		category: 'Weekly Session',
 		date: 'November 18, 2026',
 		recurringBadge: 'Featured Ceremony',
 		time: '1:00 PM - 3:00 PM',
